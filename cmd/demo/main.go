@@ -191,6 +191,14 @@ form.addEventListener("submit", event => { event.preventDefault(); update(); });
 </body>
 </html>`))
 
+// pdfURL is the attached PDF, made from the same form values as the email.
+func pdfURL(r *http.Request) string {
+	if r.URL.RawQuery == "" {
+		return "/INV-0042.pdf"
+	}
+	return "/INV-0042.pdf?" + r.URL.RawQuery
+}
+
 func newHandler(base string) http.Handler {
 	emails := mjmltemplate.Must(mjmltemplate.New(
 		mjmltemplate.WithBaseURL(base),
@@ -214,8 +222,8 @@ func newHandler(base string) http.Handler {
 			Subject:     parts.Subject,
 			HTML:        parts.HTML,
 			Text:        parts.Text,
-			Attachments: []preview.Attachment{{Name: "INV-0042.pdf", Type: "application/pdf", Size: 48213}},
-		}, preview.Options{})
+			Attachments: []preview.Attachment{{Name: "INV-0042.pdf", Type: "application/pdf", Size: int64(len(invoicePDF(f.email())))}},
+		}, preview.Options{AttachmentURLs: map[string]string{"INV-0042.pdf": pdfURL(r)}})
 	}
 
 	mux := http.NewServeMux()
@@ -239,6 +247,11 @@ func newHandler(base string) http.Handler {
 		}
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		fmt.Fprint(w, html)
+	})
+	mux.HandleFunc("GET /INV-0042.pdf", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/pdf")
+		w.Header().Set("Content-Disposition", `inline; filename="INV-0042.pdf"`)
+		w.Write(invoicePDF(readForm(r).email()))
 	})
 	mux.HandleFunc("GET /email.html", func(w http.ResponseWriter, r *http.Request) {
 		_, parts, err := render(r)

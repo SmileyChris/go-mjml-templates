@@ -102,3 +102,29 @@ func TestTheDefaultNoteHasALink(t *testing.T) {
 		t.Error("the default note's address is not a link")
 	}
 }
+
+func TestTheInvoicePDFIsServedAndItsChipLinksToIt(t *testing.T) {
+	rec := httptest.NewRecorder()
+	newHandler("http://localhost:8080").ServeHTTP(rec, httptest.NewRequest("GET", "/INV-0042.pdf?business=Acme", nil))
+	pdf := rec.Body.String()
+	if rec.Code != http.StatusOK || rec.Header().Get("Content-Type") != "application/pdf" {
+		t.Fatalf("%d %s", rec.Code, rec.Header().Get("Content-Type"))
+	}
+	if !strings.HasPrefix(pdf, "%PDF-1.4") || !strings.HasSuffix(strings.TrimSpace(pdf), "%%EOF") || !strings.Contains(pdf, "(Acme)") {
+		t.Errorf("not the invoice PDF: %.200q", pdf)
+	}
+	// The xref table points at each object.
+	if !strings.Contains(pdf, "xref") || !strings.Contains(pdf, "startxref") {
+		t.Error("no xref")
+	}
+	_, body := get(t, "/?business=Acme")
+	if !strings.Contains(body, `<a href="/INV-0042.pdf?business=Acme" target="_blank" rel="noopener" title="application/pdf">INV-0042.pdf`) {
+		t.Error("the chip doesn't link to the PDF")
+	}
+}
+
+func TestThePDFEscapesItsText(t *testing.T) {
+	if got := pdfText(`a (b) \c`); got != `a \(b\) \\c` {
+		t.Errorf("%q", got)
+	}
+}
