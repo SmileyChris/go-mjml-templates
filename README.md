@@ -94,6 +94,17 @@ page, err := preview.Page(preview.Message{
 
 Build the preview from the same function the sender uses, so what you look at is what goes out.
 
+## Try it
+
+```sh
+go run github.com/SmileyChris/go-mjml-templates/cmd/demo@latest
+```
+
+Then open http://localhost:8080. It's an invoice email (its templates are in
+[cmd/demo/email](cmd/demo/email)) in the preview page, with a form to change the business, the
+recipient, the note and the total. Put `<script>` or a `"` in one and they stay text. The email's HTML
+and text are linked under the preview. `-addr` picks another address.
+
 ## Documentation
 
 - How-to: [a shared layout](docs/how-to/write-a-layout.md), [absolute links](docs/how-to/absolute-urls.md), [previewing](docs/how-to/preview-an-email.md), [customising the preview](docs/how-to/customise-preview.md), [testing](docs/how-to/test-an-email.md)

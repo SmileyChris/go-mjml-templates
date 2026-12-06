@@ -9,7 +9,7 @@ import (
 	mjmltemplate "github.com/SmileyChris/go-mjml-templates"
 )
 
-//go:embed testdata/example/*
+//go:embed cmd/demo/email/*
 var emails embed.FS
 
 type Business struct {
@@ -46,9 +46,9 @@ func ExampleSet_Render() {
 	set := mjmltemplate.Must(mjmltemplate.New(
 		mjmltemplate.WithBaseURL("https://invoices.example.nz"),
 		mjmltemplate.WithFuncs(template.FuncMap{"dollars": dollars}),
-	).ParseFS(emails, "testdata/example/*"))
+	).ParseFS(emails, "cmd/demo/email/*"))
 
-	parts, err := set.Render("testdata/example/invoice.mjml", InvoiceEmail{
+	parts, err := set.Render("cmd/demo/email/invoice.mjml", InvoiceEmail{
 		Business: Business{
 			Name: "Paperplane", Email: "accounts@paperplane.example", Greeting: "Kia ora", Signoff: "Ngā mihi",
 			LinkColour: "#1d6fa5", NeutralColour: "#182231",
