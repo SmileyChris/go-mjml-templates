@@ -1,7 +1,6 @@
 package mjmltemplate
 
 import (
-	"net/http"
 	"net/url"
 	"regexp"
 	"strings"
@@ -59,14 +58,4 @@ func Absolutise(html, base string) string {
 		}
 		return m
 	})
-}
-
-// BaseURLFromRequest is the scheme and host the request came in on: https when it arrived over
-// TLS, else http. It does not trust X-Forwarded-Proto; behind a proxy, give the set WithBaseURL.
-func BaseURLFromRequest(r *http.Request) string {
-	scheme := "http"
-	if r.TLS != nil {
-		scheme = "https"
-	}
-	return scheme + "://" + r.Host
 }

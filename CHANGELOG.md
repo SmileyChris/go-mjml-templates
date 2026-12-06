@@ -7,6 +7,6 @@ First release: a Go port of django-mjml-templates 1.3.1.
 - `.mjml` pages in Go templates, with `_`-prefixed shared layouts and partials, compiled by gomjml.
 - `Render` gives the subject (from `<mj-title>` or given), the HTML with absolute links, and the
   plain text from a `.txt` sibling.
-- Escaped values stay escaped through the compiler.
+- Escaped values stay escaped through the compiler, in content and attributes.
 - The `preview` package: the same Inbox, HTML and Text preview as the Python package.
 - Not yet: plain text made from the HTML. `WithTextFallback` takes one.

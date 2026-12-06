@@ -46,33 +46,50 @@ func numericEntities(s string) string {
 	})
 }
 
-// Placeholders for the three characters whose references gomjml can't be trusted with. It keeps
-// mj-text's content as written, but decodes every reference in mj-button's and mj-table's and
-// writes the result out raw: an escaped "<script>" from html/template would come out a real tag.
-// Private-use characters pass through it untouched, so the references become these before the
-// compile and come back after it as &lt;, &gt; and &amp;.
+// Placeholders for the characters whose references gomjml can't be trusted with. It decodes
+// references in tag content (all of them in mj-button and mj-table, &lt; and &gt; in mj-text) and in
+// most attribute values, and writes the result out raw: html/template's escaped "<script>" would
+// come out a real tag, and an escaped quote would end an attribute early. Private-use characters
+// pass through it untouched, so the references become these before the compile and come back
+// after it, escaped.
 const (
-	shieldLT  = ''
-	shieldGT  = ''
-	shieldAmp = ''
+	shieldLT    = '\ue000'
+	shieldGT    = '\ue001'
+	shieldAmp   = '\ue002'
+	shieldQuot  = '\ue003'
+	shieldApos  = '\ue004'
+	replacement = "\ufffd"
 )
+
+var shieldRefs = []struct {
+	ref         *regexp.Regexp
+	placeholder rune
+}{
+	{regexp.MustCompile(`(?i)&(?:lt|#0*60|#x0*3c);`), shieldLT},
+	{regexp.MustCompile(`(?i)&(?:gt|#0*62|#x0*3e);`), shieldGT},
+	{regexp.MustCompile(`(?i)&(?:amp|#0*38|#x0*26);`), shieldAmp},
+	{regexp.MustCompile(`(?i)&(?:quot|#0*34|#x0*22);`), shieldQuot},
+	{regexp.MustCompile(`(?i)&(?:apos|#0*39|#x0*27);`), shieldApos},
+}
 
 var (
-	refLT  = regexp.MustCompile(`(?i)&(?:lt|#0*60|#x0*3c);`)
-	refGT  = regexp.MustCompile(`(?i)&(?:gt|#0*62|#x0*3e);`)
-	refAmp = regexp.MustCompile(`(?i)&(?:amp|#0*38|#x0*26);`)
-	// A placeholder already in the input would come back as markup, so it is replaced first.
-	shieldChars = strings.NewReplacer(string(shieldLT), "�", string(shieldGT), "�", string(shieldAmp), "�")
-	unshielder  = strings.NewReplacer(string(shieldLT), "&lt;", string(shieldGT), "&gt;", string(shieldAmp), "&amp;")
+	// A placeholder already in the input would come back as markup, and a character XML forbids
+	// (most C0 controls, U+FFFE, U+FFFF: a pasted vertical tab, say) fails the compile; both are
+	// replaced first.
+	unsafeChars = regexp.MustCompile("[\ue000-\ue004\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]")
+	unshielder  = strings.NewReplacer(
+		string(shieldLT), "&lt;", string(shieldGT), "&gt;", string(shieldAmp), "&amp;",
+		string(shieldQuot), "&#34;", string(shieldApos), "&#39;",
+	)
 )
 
-// shield readies template output for the compiler: placeholders for <, > and & references, and
-// every other named entity made numeric.
+// shield readies template output for the compiler: placeholders for <, >, &, " and ' references,
+// characters XML can't carry replaced, and every other named entity made numeric.
 func shield(s string) string {
-	s = shieldChars.Replace(s)
-	s = refLT.ReplaceAllLiteralString(s, string(shieldLT))
-	s = refGT.ReplaceAllLiteralString(s, string(shieldGT))
-	s = refAmp.ReplaceAllLiteralString(s, string(shieldAmp))
+	s = unsafeChars.ReplaceAllLiteralString(s, replacement)
+	for _, r := range shieldRefs {
+		s = r.ref.ReplaceAllLiteralString(s, string(r.placeholder))
+	}
 	return numericEntities(s)
 }
 

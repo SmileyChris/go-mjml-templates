@@ -38,6 +38,9 @@ gomjml parses MJML as XML, and it does two things that step 2 works around:
   So before compiling, every reference to `<`, `>` or `&` (named or numeric) becomes a
   private-use placeholder character, which gomjml passes through untouched, and after compiling
   each placeholder becomes `&lt;`, `&gt;` or `&amp;` again. A placeholder character already in
-  your data becomes `�` first, so it can't be turned into markup.
+  your data (U+E000 to U+E004) becomes `�` first, so it can't be turned into markup.
 
-Attributes on MJML components don't need this: gomjml escapes them again on the way out.
+The same goes for `"` and `'` (`&#34;`, `&#39;`): gomjml decodes them in most attribute values and
+writes them out raw, which would let a value end its attribute early. They get placeholders too and
+come back as `&#34;` and `&#39;`. Characters XML can't carry at all (most control characters, such
+as a vertical tab pasted from a spreadsheet) become `�`, rather than failing the render.

@@ -266,3 +266,60 @@ func TestMustPanicsOnAnError(t *testing.T) {
 	}()
 	Must(New().ParseFS(files(map[string]string{"a.mjml": page("S", "")}), "*"))
 }
+
+func TestQuotesStayInsideAttributes(t *testing.T) {
+	bodies := []string{
+		`<mj-button><span title="{{.V}}">x</span></mj-button>`,
+		`<mj-table><tr><td><a title="{{.V}}">x</a></td></tr></mj-table>`,
+		`<mj-text color="{{.V}}">x</mj-text>`,
+		`<mj-button background-color="{{.V}}">x</mj-button>`,
+		`<mj-text><span title="{{.V}}">x</span></mj-text>`,
+	}
+	for _, body := range bodies {
+		for _, v := range []string{`" onmouseover="alert(1)`, `' onmouseover='alert(1)`} {
+			s := mustSet(t, map[string]string{"a.mjml": page("S", body), "a.txt": "x"})
+			p := mustRender(t, s, "a.mjml", map[string]string{"V": v})
+			if strings.Contains(p.HTML, `" onmouseover="`) || strings.Contains(p.HTML, `' onmouseover='`) {
+				t.Errorf("%s with %s: a quote broke out of the attribute", body, v)
+			}
+		}
+	}
+	section := `<mjml><mj-head><mj-title>S</mj-title></mj-head><mj-body><mj-section background-color="{{.V}}"><mj-column css-class="{{.V}}"><mj-text>x</mj-text></mj-column></mj-section></mj-body></mjml>`
+	s := mustSet(t, map[string]string{"a.mjml": section, "a.txt": "x"})
+	if p := mustRender(t, s, "a.mjml", map[string]string{"V": `" onmouseover="alert(1)`}); strings.Contains(p.HTML, `" onmouseover="`) {
+		t.Error("section/column attribute: a quote broke out")
+	}
+}
+
+func TestSharedFilesParseInNameOrder(t *testing.T) {
+	// A later shared file's {{define}} replaces an earlier one's, every time.
+	for range 50 {
+		s := mustSet(t, map[string]string{
+			"_base.mjml":    page("S", `<mj-text>{{block "footer" .}}BASE{{end}}</mj-text>`),
+			"_branded.mjml": `{{define "footer"}}BRAND{{end}}{{template "_base.mjml" .}}`,
+			"a.mjml":        `{{template "_branded.mjml" .}}`,
+			"a.txt":         "x",
+		})
+		if p := mustRender(t, s, "a.mjml", nil); !strings.Contains(p.HTML, "BRAND") {
+			t.Fatal("the base's footer won")
+		}
+	}
+}
+
+func TestControlCharactersDontBreakTheRender(t *testing.T) {
+	s := mustSet(t, map[string]string{"a.mjml": page("S", `<mj-text>{{.V}}</mj-text><mj-button>{{.V}}</mj-button>`), "a.txt": "x"})
+	if _, err := s.Render("a.mjml", map[string]string{"V": "a\x01b\vc\x1fd￾e\tf"}); err != nil {
+		t.Error(err)
+	}
+}
+
+func TestEscapingErrorsFailAtParse(t *testing.T) {
+	_, err := New().ParseFS(files(map[string]string{"a.mjml": page("S", `{{if .X}}<a href="/a{{end}}">x</a>`), "a.txt": "x"}), "*")
+	if err == nil {
+		t.Error("an html/template escaping error should fail at ParseFS")
+	}
+	// A page that only fails on its data still parses.
+	if _, err := New().ParseFS(files(map[string]string{"a.mjml": page("S", `{{.X.Y}}`), "a.txt": "x"}), "*"); err != nil {
+		t.Errorf("data-dependent page failed to parse: %v", err)
+	}
+}

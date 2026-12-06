@@ -15,6 +15,7 @@ import (
 	"fmt"
 	stdhtml "html"
 	htmltemplate "html/template"
+	"io"
 	"io/fs"
 	"path"
 	"regexp"
@@ -199,8 +200,8 @@ func (s *Set) build() error {
 				name, strings.TrimSuffix(path.Base(name), ".mjml")+".txt")
 		}
 		h := htmltemplate.New(name).Funcs(funcs)
-		for base, shared := range s.sharedHTML {
-			if _, err := h.New(base).Parse(shared); err != nil {
+		for _, base := range sortedKeys(s.sharedHTML) {
+			if _, err := h.New(base).Parse(s.sharedHTML[base]); err != nil {
 				return fmt.Errorf("mjmltemplate: %s: %w", base, err)
 			}
 		}
@@ -214,12 +215,21 @@ func (s *Set) build() error {
 		if err := checkCalls(name, trees, func(n string) bool { return h.Lookup(n) != nil }); err != nil {
 			return err
 		}
+		// html/template only escapes, and so only finds an escaping error, on the first Execute.
+		// A trial run on a clone (the original stays clonable) finds it now; an error from the
+		// missing data is expected, and only an escaping error counts.
+		if trial, err := h.Clone(); err == nil {
+			var escErr *htmltemplate.Error
+			if err := trial.Execute(io.Discard, nil); errors.As(err, &escErr) {
+				return fmt.Errorf("mjmltemplate: %w", err)
+			}
+		}
 		c := compiled{html: h}
 		if src.hasText {
 			textName := strings.TrimSuffix(name, ".mjml") + ".txt"
 			t := texttemplate.New(textName).Funcs(texttemplate.FuncMap(funcs))
-			for base, shared := range s.sharedText {
-				if _, err := t.New(base).Parse(shared); err != nil {
+			for _, base := range sortedKeys(s.sharedText) {
+				if _, err := t.New(base).Parse(s.sharedText[base]); err != nil {
 					return fmt.Errorf("mjmltemplate: %s: %w", base, err)
 				}
 			}
@@ -239,6 +249,17 @@ func (s *Set) build() error {
 	}
 	s.built = built
 	return nil
+}
+
+// sortedKeys is the order shared files parse in: by name, so a later file's {{define}} replaces an
+// earlier one's the same way on every build.
+func sortedKeys(m map[string]string) []string {
+	keys := make([]string, 0, len(m))
+	for k := range m {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	return keys
 }
 
 // checkCalls finds a {{template "x"}} naming a template that doesn't exist, which Go would

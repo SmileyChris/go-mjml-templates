@@ -1,8 +1,6 @@
 package mjmltemplate
 
 import (
-	"crypto/tls"
-	"net/http/httptest"
 	"testing"
 )
 
@@ -58,21 +56,5 @@ func TestAbsolutiseWithoutABaseChangesNothing(t *testing.T) {
 	in := `<a href="/a">x</a>`
 	if got := Absolutise(in, ""); got != in {
 		t.Errorf("got %q", got)
-	}
-}
-
-func TestBaseURLFromRequest(t *testing.T) {
-	r := httptest.NewRequest("GET", "http://x.nz/a/b", nil)
-	if got := BaseURLFromRequest(r); got != "http://x.nz" {
-		t.Errorf("plain: got %q", got)
-	}
-	// Behind a proxy the header is not trusted: pass WithBaseURL instead.
-	r.Header.Set("X-Forwarded-Proto", "https")
-	if got := BaseURLFromRequest(r); got != "http://x.nz" {
-		t.Errorf("forwarded header should be ignored: got %q", got)
-	}
-	r.TLS = &tls.ConnectionState{}
-	if got := BaseURLFromRequest(r); got != "https://x.nz" {
-		t.Errorf("tls: got %q", got)
 	}
 }

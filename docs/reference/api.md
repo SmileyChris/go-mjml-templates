@@ -65,13 +65,11 @@ start a mail header of its own.
 
 ```go
 func Absolutise(html, base string) string
-func BaseURLFromRequest(r *http.Request) string
 ```
 
 `href`, `src`, `background` and CSS `url()` are rewritten against the base. Anything with a scheme
 (`https:`, `mailto:`, `tel:`, `data:`), a protocol-relative `//host/…`, a bare `#fragment` or an
-empty value is left alone. `BaseURLFromRequest` is `https://host` when the request came over TLS,
-else `http://host`; it ignores `X-Forwarded-Proto`.
+empty value is left alone.
 
 ## The compiler
 
