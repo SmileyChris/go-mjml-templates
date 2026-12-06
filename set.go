@@ -275,7 +275,12 @@ func checkCalls(page string, trees []*parse.Tree, defined func(string) bool) err
 		}
 	}
 	if missing != "" {
-		return fmt.Errorf("mjmltemplate: %s calls template %q, which isn't defined", page, missing)
+		err := fmt.Errorf("mjmltemplate: %s calls template %q, which isn't defined", page, missing)
+		if strings.HasPrefix(missing, "_") {
+			err = fmt.Errorf("%w (a //go:embed of a directory leaves out files starting with \"_\": "+
+				"embed dir/* or all:dir instead)", err)
+		}
+		return err
 	}
 	return nil
 }

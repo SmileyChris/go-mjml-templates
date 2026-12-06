@@ -1,0 +1,43 @@
+{{/* Every email: a masthead, a white card, a grey footer. A page defines "subject", "preview" and "content", then calls this. */}}
+<mjml>
+<mj-head>
+  <mj-title>{{block "subject" .}}{{end}}</mj-title>
+  {{/* The line an inbox shows after the subject. The invisible run after it stops the inbox filling the rest of the row from the body. */}}
+  <mj-preview>{{block "preview" .}}{{end}}{{range 90}}&#847;&zwnj;&nbsp;{{end}}</mj-preview>
+  <mj-attributes>
+    <mj-all font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" />
+    <mj-section padding="0" />
+    <mj-column padding="0" />
+    <mj-text font-size="15px" line-height="1.55" color="#182231" padding="0 0 14px" />
+    <mj-button background-color="{{.Business.LinkColour}}" color="#ffffff" font-weight="600" border-radius="6px" inner-padding="11px 20px" padding="4px 0 18px" align="left" />
+  </mj-attributes>
+  <mj-style>
+    a { color: {{.Business.LinkColour}}; }
+    .kv td { padding: 4px 0; vertical-align: top; }
+    .kv td.k { color: #667387; padding-right: 16px; white-space: nowrap; }
+  </mj-style>
+</mj-head>
+<mj-body background-color="#f2f4f6" width="600px">
+  <mj-section padding="24px 0 0"><mj-column></mj-column></mj-section>
+  {{if .Business.LogoURL}}
+  <mj-section background-color="#ffffff" padding="18px 28px 0" border-radius="8px 8px 0 0">
+    <mj-column><mj-image src="{{.Business.LogoURL}}" alt="{{.Business.Name}}" width="180px" align="left" padding="0" /></mj-column>
+  </mj-section>
+  {{else}}
+  <mj-section background-color="{{.Business.NeutralColour}}" padding="16px 28px" border-radius="8px 8px 0 0">
+    <mj-column><mj-text padding="0" color="#ffffff" font-size="26px">{{.Business.Name}}</mj-text></mj-column>
+  </mj-section>
+  {{end}}
+  <mj-section background-color="#ffffff" padding="26px 28px 10px">
+    <mj-column>
+{{block "content" .}}{{end}}
+    </mj-column>
+  </mj-section>
+  <mj-section background-color="#ffffff" padding="14px 28px 22px" border-top="1px solid #e7eaee" border-radius="0 0 8px 8px">
+    <mj-column>
+      <mj-text font-size="13px" color="#667387" padding="0">{{.Business.Name}} · <a href="mailto:{{.Business.Email}}" style="color: #667387">{{.Business.Email}}</a></mj-text>
+    </mj-column>
+  </mj-section>
+  <mj-section padding="0 0 24px"><mj-column></mj-column></mj-section>
+</mj-body>
+</mjml>

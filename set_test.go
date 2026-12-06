@@ -146,6 +146,10 @@ func TestMissingPartialFailsToParse(t *testing.T) {
 	if err == nil || !strings.Contains(err.Error(), "_nope.mjml") {
 		t.Errorf("err = %v, want one naming _nope.mjml", err)
 	}
+	// //go:embed of a directory skips files starting with "_": the error says how to keep them.
+	if err == nil || !strings.Contains(err.Error(), "//go:embed") {
+		t.Errorf("err = %v, want a hint about //go:embed", err)
+	}
 	_, err = New().ParseFS(files(map[string]string{
 		"a.mjml": page("S", ""), "a.txt": `{{if true}}{{template "_nope.txt" .}}{{end}}`,
 	}), "*")

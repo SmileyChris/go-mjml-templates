@@ -1,0 +1,13 @@
+{{define "subject"}}{{.Business.Name}} invoice {{.Invoice.Number}}{{with .Invoice.Period}} — {{.}}{{end}}{{end}}
+{{define "preview"}}{{dollars .Invoice.Total}} NZD, due {{.Invoice.Due.Format "2 Jan"}}.{{end}}
+{{define "content"}}
+{{template "_greeting.mjml" .}}
+<mj-text>Invoice <strong>{{.Invoice.Number}}</strong>{{with .Invoice.Period}} for {{.}}{{end}} is attached.</mj-text>
+<mj-table css-class="kv" padding="0 0 8px">
+  <tr class="kv"><td class="k">Total</td><td><strong>{{dollars .Invoice.Total}} NZD</strong></td></tr>
+  <tr class="kv"><td class="k">Due</td><td>{{.Invoice.Due.Format "2 January 2006"}}</td></tr>
+</mj-table>
+<mj-button href="{{.Link}}">View invoice</mj-button>
+{{template "_signoff.mjml" .}}
+{{end}}
+{{template "_base.mjml" .}}
