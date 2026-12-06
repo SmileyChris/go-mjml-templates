@@ -32,7 +32,7 @@ Call them again to add more; shared files added later reach earlier pages.
 |---|---|
 | `WithBaseURL(base)` | Make links absolute against `base`, e.g. `"https://example.com"` |
 | `WithFuncs(template.FuncMap)` | Funcs for both the `.mjml` and `.txt` templates |
-| `WithTextFallback(func(html string) (string, error))` | Make the text from the HTML for pages with no `.txt` |
+| `WithTextFallback(func(html string) (string, error))` | Make the text from the HTML for pages with no `.txt`, e.g. `plaintext.FromHTML` |
 | `WithCompiler(Compiler)` | Replace the MJML compiler (default `Gomjml()`) |
 
 ## Rendering
@@ -80,3 +80,14 @@ func Gomjml() Compiler
 
 Whatever the compiler, `Render` prepares its input the same way: see
 [how a render works](../explanation/how-a-render-works.md).
+
+## Plain text from the HTML
+
+```go
+import "github.com/SmileyChris/go-mjml-templates/plaintext"
+
+func FromHTML(html string) (string, error)
+```
+
+The email's words as plain text, for `WithTextFallback`. What becomes of tables, buttons, links and
+headings is in [the plain-text part](../explanation/plain-text.md). `""` for an email with no words.

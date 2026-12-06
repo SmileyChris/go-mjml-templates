@@ -48,6 +48,9 @@ Hi {{.FirstName}}, your account is ready.
 Get started: {{mjmlBase}}/start
 ```
 
+No `.txt`? `mjmltemplate.WithTextFallback(plaintext.FromHTML)` makes the text from the HTML
+instead: layout tables unwrapped, buttons as `Get started: https://…`, links as `label (url)`.
+
 ## Render it
 
 ```go

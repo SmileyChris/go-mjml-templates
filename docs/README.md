@@ -11,6 +11,6 @@
 | [API reference](reference/api.md) | Every function and option |
 | [Preview reference](reference/preview.md) | Options, custom properties, blocks, safety |
 | [How a render works](explanation/how-a-render-works.md) | The steps, escaping, and what gomjml needs |
-| [The plain-text part](explanation/plain-text.md) | Why `.txt` siblings, and the fallback hook |
+| [The plain-text part](explanation/plain-text.md) | `.txt` siblings, or the text made from the HTML |
 
 `plans/` holds the plan this port was built from.

@@ -11,4 +11,6 @@ First release: a Go port of django-mjml-templates 1.3.1.
 - The `note` package: a typed message as email paragraphs and plain text, with `*bold*`,
   `` `code` ``, `[words](url)` and bare addresses.
 - The `preview` package: the same Inbox, HTML and Text preview as the Python package.
-- Not yet: plain text made from the HTML. `WithTextFallback` takes one.
+- The `plaintext` package: the plain text made from the HTML, for pages with no `.txt`
+  (`WithTextFallback(plaintext.FromHTML)`). Layout tables unwrapped, real tables lined up,
+  buttons as `Label: url`, links as `label (url)`, the preview line left out.
