@@ -92,7 +92,7 @@ func TestAnAddressInTheNoteIsALinkInTheEmail(t *testing.T) {
 		t.Error("javascript: linked")
 	}
 	// The preview keeps it disarmed, showing where it points.
-	if shown := get2(t, "/preview?links=1&"+q.Encode()); !strings.Contains(shown, "href=&#34;#&#34; title=&#34;https://x.test/a?b=1&amp;amp;c=2&#34;") {
+	if shown := get2(t, "/preview?links=1&"+q.Encode()); !strings.Contains(shown, "data-mp-href=&#34;https://x.test/a?b=1&amp;amp;c=2&#34; title=&#34;https://x.test/a?b=1&amp;amp;c=2&#34;") {
 		t.Error("the link is not disarmed in the HTML tab")
 	}
 }

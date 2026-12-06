@@ -93,6 +93,21 @@ var (
 	textURL = regexp.MustCompile(`https?://(?:[^\s<&]|&amp;)+`)
 )
 
+// disarmedLook keeps a link that has lost its href looking like one. :where() gives it no weight,
+// so the email's own a { ... } rules and inline styles still win, as they do over a browser's.
+const disarmedLook = `<style>:where(a[data-mp-href]) { color: LinkText; text-decoration: underline; cursor: help; }</style>`
+
+// disarm takes the href off every link, keeping where it points in data-mp-href and in a title to
+// hover. Not href="#": a srcdoc frame resolves even that against the host page, so a click would
+// load the host page in the frame.
+func disarm(email string) string {
+	email = anchorHref.ReplaceAllString(email, `$1 data-mp-href="$2" title="$2"`)
+	if i := strings.Index(email, "<head>"); i >= 0 {
+		return email[:i+len("<head>")] + disarmedLook + email[i+len("<head>"):]
+	}
+	return disarmedLook + email
+}
+
 const newTab = ` target="_blank" rel="noopener"`
 
 type chip struct{ Name, Type, Size, URL string }
@@ -146,7 +161,7 @@ func fragmentData(m Message, o Options) (map[string]any, error) {
 		}))
 		sandbox = "allow-popups allow-popups-to-escape-sandbox"
 	} else {
-		shown = anchorHref.ReplaceAllString(m.HTML, `$1 href="#" title="$2"`)
+		shown = disarm(m.HTML)
 		text = template.HTML(html.EscapeString(m.Text))
 	}
 	hasHTML, hasText := strings.TrimSpace(m.HTML) != "", strings.TrimSpace(m.Text) != ""

@@ -181,8 +181,18 @@ func linked() Message {
 
 func TestLinksAreOffByDefaultButStillShowWhereTheyPoint(t *testing.T) {
 	body := render(t, linked(), Options{})
-	if !strings.Contains(body, "href=&#34;#&#34; title=&#34;https://x.test/go&#34;") {
+	// No href at all: a frame's srcdoc resolves even "#" against the host page, so a click would
+	// load that page in the frame.
+	if !strings.Contains(body, "data-mp-href=&#34;https://x.test/go&#34; title=&#34;https://x.test/go&#34;") {
 		t.Errorf("link not disarmed: %s", body[strings.Index(body, "srcdoc"):][:200])
+	}
+	srcdoc := body[strings.Index(body, "srcdoc="):]
+	srcdoc = srcdoc[:strings.Index(srcdoc, "></iframe>")]
+	if strings.Contains(srcdoc, " href=") {
+		t.Error("a disarmed link still has an href")
+	}
+	if !strings.Contains(srcdoc, ":where(a[data-mp-href])") {
+		t.Error("disarmed links lost their link look")
 	}
 	if strings.Contains(body, `href="https://x.test/go"`) || strings.Contains(body, "&lt;base") {
 		t.Error("live link or base")
