@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0
+## 0.1.0 (2026-12-07)
 
 First release: a Go port of django-mjml-templates 1.3.1.
 
