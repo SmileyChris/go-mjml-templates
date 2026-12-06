@@ -20,37 +20,66 @@ func TestThePreviewPageShowsTheInvoiceEmail(t *testing.T) {
 	if code != http.StatusOK || !strings.Contains(body, `class="mjml-preview"`) || !strings.Contains(body, "Paperplane invoice INV-0042") {
 		t.Fatalf("%d %.300s", code, body)
 	}
-	if !strings.Contains(body, `<form`) {
-		t.Error("no form to change the data")
+}
+
+func TestTheFormHasBusinessNoteAndLinksAndNoButton(t *testing.T) {
+	_, body := get(t, "/")
+	for _, want := range []string{`name="business"`, `<textarea name="note"`, `name="links"`} {
+		if !strings.Contains(body, want) {
+			t.Errorf("form is missing %s", want)
+		}
+	}
+	for _, gone := range []string{"<button", `name="names"`, `name="total"`} {
+		if strings.Contains(body, gone) {
+			t.Errorf("form still has %s", gone)
+		}
 	}
 }
 
-func TestTheFormChangesTheEmailAndItsValuesStayEscaped(t *testing.T) {
-	q := url.Values{"names": {`<script>alert(1)</script>`}, "note": {`" onmouseover="alert(2)`}, "business": {"Smith & Co"}}
-	_, body := get(t, "/?"+q.Encode())
-	if strings.Contains(body, "<script>alert(1)") {
-		t.Error("script live in the page")
+func TestThePreviewFragmentIsServedForTheLiveUpdate(t *testing.T) {
+	code, body := get(t, "/preview?business=Acme")
+	if code != http.StatusOK || strings.Contains(body, "<!doctype") || !strings.HasPrefix(body, `<div class="mjml-preview"`) {
+		t.Fatalf("%d %.120s", code, body)
 	}
-	if !strings.Contains(body, "Smith &amp; Co invoice INV-0042") {
-		t.Error("business name not used in the subject")
+	if !strings.Contains(body, "Acme invoice INV-0042") {
+		t.Error("business not used")
 	}
-	// The email itself, as served raw, must keep the values inert too.
-	_, html := get(t, "/email.html?"+q.Encode())
+	if !strings.Contains(get2(t, "/preview?links=1"), `sandbox="allow-popups`) {
+		t.Error("links option not passed")
+	}
+}
+
+func get2(t *testing.T, path string) string { _, b := get(t, path); return b }
+
+func TestValuesStayEscaped(t *testing.T) {
+	q := url.Values{"note": {"<script>alert(1)</script>\n\" onmouseover=\"alert(2)"}, "business": {"Smith & Co"}}
+	if body := get2(t, "/?"+q.Encode()); strings.Contains(body, "<script>alert(1)") || !strings.Contains(body, "Smith &amp; Co invoice INV-0042") {
+		t.Error("page: script live or business missing")
+	}
+	html := get2(t, "/email.html?"+q.Encode())
 	if strings.Contains(html, "<script>alert(1)") || strings.Contains(html, `" onmouseover="`) {
 		t.Error("value live in the email HTML")
 	}
 }
 
-func TestTheRawPartsAreServed(t *testing.T) {
-	if code, html := get(t, "/email.html"); code != http.StatusOK || !strings.HasPrefix(html, "<!doctype html>") {
-		t.Errorf("html: %d %.60s", code, html)
+func TestAMultilineNoteKeepsItsLinesAndParagraphs(t *testing.T) {
+	q := url.Values{"note": {"Line one\r\nLine two\r\n\r\nSecond paragraph"}}
+	html := get2(t, "/email.html?"+q.Encode())
+	if !strings.Contains(html, "Line one<br>Line two") {
+		t.Error("single newline is not a <br>")
 	}
-	if code, text := get(t, "/email.txt?names=Ann"); code != http.StatusOK || !strings.Contains(text, "Kia ora Ann,") {
-		t.Errorf("text: %d %s", code, text)
+	if !strings.Contains(html, ">Second paragraph</p>") {
+		t.Error("blank line does not start a paragraph")
+	}
+	if text := get2(t, "/email.txt?"+q.Encode()); !strings.Contains(text, "Line one\nLine two\n\nSecond paragraph") {
+		t.Errorf("text part: %q", text)
 	}
 }
 
-func TestLinksAreAbsoluteAgainstTheDemoAddress(t *testing.T) {
+func TestTheRawPartsAreServedWithAbsoluteLinks(t *testing.T) {
+	if code, html := get(t, "/email.html"); code != http.StatusOK || !strings.HasPrefix(html, "<!doctype html>") {
+		t.Errorf("html: %d %.60s", code, html)
+	}
 	if _, text := get(t, "/email.txt"); !strings.Contains(text, "View online: http://localhost:8080/i/8f2c/") {
 		t.Error(text)
 	}

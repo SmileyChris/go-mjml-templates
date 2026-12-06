@@ -3,7 +3,10 @@ package mjmltemplate_test
 import (
 	"embed"
 	"fmt"
+	stdhtml "html"
 	"html/template"
+	"regexp"
+	"strings"
 	"time"
 
 	mjmltemplate "github.com/SmileyChris/go-mjml-templates"
@@ -42,10 +45,25 @@ func dollars(amount float64) string {
 	return "$" + whole + cents
 }
 
+var blankLine = regexp.MustCompile(`\n\s*\n`)
+
+// paragraphs is a note as HTML: escaped, a blank line starting a paragraph and a single newline a <br>.
+func paragraphs(note string) template.HTML {
+	var b strings.Builder
+	for i, para := range blankLine.Split(strings.TrimSpace(note), -1) {
+		margin := "0"
+		if i > 0 {
+			margin = "14px 0 0"
+		}
+		fmt.Fprintf(&b, `<p style="margin: %s">%s</p>`, margin, strings.ReplaceAll(stdhtml.EscapeString(para), "\n", "<br>"))
+	}
+	return template.HTML(b.String())
+}
+
 func ExampleSet_Render() {
 	set := mjmltemplate.Must(mjmltemplate.New(
 		mjmltemplate.WithBaseURL("https://invoices.example.nz"),
-		mjmltemplate.WithFuncs(template.FuncMap{"dollars": dollars}),
+		mjmltemplate.WithFuncs(template.FuncMap{"dollars": dollars, "paragraphs": paragraphs}),
 	).ParseFS(emails, "cmd/demo/email/*"))
 
 	parts, err := set.Render("cmd/demo/email/invoice.mjml", InvoiceEmail{

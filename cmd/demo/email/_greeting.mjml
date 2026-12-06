@@ -1,2 +1,2 @@
 <mj-text>{{.Business.Greeting}}{{with .Names}} {{.}}{{end}},</mj-text>
-{{with .Note}}<mj-text>{{.}}</mj-text>{{end}}
+{{with .Note}}<mj-text>{{paragraphs .}}</mj-text>{{end}}

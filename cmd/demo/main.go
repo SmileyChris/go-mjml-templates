@@ -1,5 +1,5 @@
-// Command demo shows the example invoice email in the preview page, with a form to change what goes
-// into it: try a name with <script> or " in it and watch it stay text.
+// Command demo shows the example invoice email in the preview page, re-rendered as you change the
+// business name, the note or live links: try <script> or " in one and watch it stay text.
 //
 //	go run github.com/SmileyChris/go-mjml-templates/cmd/demo@latest
 //	go run ./cmd/demo -addr :9000
@@ -9,10 +9,11 @@ import (
 	"embed"
 	"flag"
 	"fmt"
+	stdhtml "html"
 	"html/template"
 	"log"
 	"net/http"
-	"strconv"
+	"regexp"
 	"strings"
 	"time"
 
@@ -58,10 +59,26 @@ func dollars(amount float64) string {
 	return "$" + whole + cents
 }
 
+var blankLine = regexp.MustCompile(`\n\s*\n`)
+
+// paragraphs is a note as HTML: escaped, a blank line starting a paragraph and a single newline a <br>.
+func paragraphs(note string) template.HTML {
+	var b strings.Builder
+	for i, para := range blankLine.Split(strings.TrimSpace(note), -1) {
+		margin := "0"
+		if i > 0 {
+			margin = "14px 0 0"
+		}
+		lines := strings.Split(stdhtml.EscapeString(para), "\n")
+		fmt.Fprintf(&b, `<p style="margin: %s">%s</p>`, margin, strings.Join(lines, "<br>"))
+	}
+	return template.HTML(b.String())
+}
+
 // form is the demo's inputs, with the example's values as defaults.
 type form struct {
-	Business, Names, Note, Total string
-	Links                        bool
+	Business, Note string
+	Links          bool
 }
 
 func readForm(r *http.Request) form {
@@ -74,22 +91,20 @@ func readForm(r *http.Request) form {
 	}
 	return form{
 		Business: value("business", "Paperplane"),
-		Names:    value("names", "Sam"),
-		Note:     value("note", "Thanks for a great month."),
-		Total:    value("total", "1234.50"),
-		Links:    q.Get("links") != "",
+		// A textarea sends CRLF line breaks.
+		Note:  strings.ReplaceAll(value("note", "Thanks for a great month.\n\nThe new booking page is live."), "\r\n", "\n"),
+		Links: q.Get("links") != "",
 	}
 }
 
 func (f form) email() InvoiceEmail {
-	total, _ := strconv.ParseFloat(f.Total, 64)
 	return InvoiceEmail{
 		Business: Business{
 			Name: f.Business, Email: "accounts@paperplane.example", Greeting: "Kia ora", Signoff: "Ngā mihi",
 			LinkColour: "#1d6fa5", NeutralColour: "#182231",
 		},
-		Invoice: Invoice{Number: "INV-0042", Period: "November 2026", Total: total, Due: time.Now().AddDate(0, 0, 20)},
-		Names:   f.Names,
+		Invoice: Invoice{Number: "INV-0042", Period: "November 2026", Total: 1234.5, Due: time.Now().AddDate(0, 0, 20)},
+		Names:   "Sam",
 		Note:    f.Note,
 		Link:    "/i/8f2c/",
 	}
@@ -107,17 +122,19 @@ var page = template.Must(template.New("page").Parse(`<!doctype html>
   main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1rem; }
   h1 { font-size: 1.25rem; margin: 0 0 .25rem; }
   p { margin: 0 0 1rem; color: #6b7280; }
-  form { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .75rem; align-items: end; margin-bottom: 1rem; }
+  form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: .75rem; align-items: start; margin-bottom: 1rem; }
+  @media (max-width: 40rem) { form { grid-template-columns: minmax(0, 1fr); } }
   label { display: grid; gap: .2rem; font-size: .85rem; color: #6b7280; }
   label.check { display: flex; gap: .4rem; align-items: center; }
-  input[type=text] { font: inherit; padding: .4rem .5rem; border: 1px solid #d9dce1; border-radius: .4rem; background: #fff; color: #1f2933; }
-  button { font: inherit; padding: .45rem .9rem; border: 0; border-radius: .4rem; background: #2563eb; color: #fff; cursor: pointer; }
+  input[type=text], textarea { font: inherit; padding: .4rem .5rem; border: 1px solid #d9dce1; border-radius: .4rem; background: #fff; color: #1f2933; }
+  textarea { resize: vertical; min-height: 5.5rem; }
+  .side { display: grid; gap: .75rem; }
   .raw { font-size: .85rem; margin-top: .75rem; }
   .raw a { color: #2563eb; }
   @media (prefers-color-scheme: dark) {
     :root { --mjml-text: #e5e7eb; --mjml-muted: #9ca3af; --mjml-card: #1f2937; --mjml-border: #374151; --mjml-bg: #111827; }
     body { color: #e5e7eb; }
-    input[type=text] { background: #1f2937; color: #e5e7eb; border-color: #374151; }
+    input[type=text], textarea { background: #1f2937; color: #e5e7eb; border-color: #374151; }
   }
 </style>
 </head>
@@ -126,23 +143,48 @@ var page = template.Must(template.New("page").Parse(`<!doctype html>
 <h1>go-mjml-templates demo</h1>
 <p>The example invoice email, rendered and previewed. Change what goes into it; try <code>&lt;script&gt;</code> or a <code>"</code>.</p>
 <form>
-  <label>Business<input type="text" name="business" value="{{.Form.Business}}"></label>
-  <label>To<input type="text" name="names" value="{{.Form.Names}}"></label>
-  <label>Note<input type="text" name="note" value="{{.Form.Note}}"></label>
-  <label>Total<input type="text" name="total" value="{{.Form.Total}}" inputmode="decimal"></label>
-  <label class="check"><input type="checkbox" name="links" value="1"{{if .Form.Links}} checked{{end}}> Live links</label>
-  <button>Render</button>
+  <div class="side">
+    <label>Business<input type="text" name="business" value="{{.Form.Business}}"></label>
+    <label class="check"><input type="checkbox" name="links" value="1"{{if .Form.Links}} checked{{end}}> Live links</label>
+  </div>
+  <label>Note<textarea name="note" rows="4">{{.Form.Note}}</textarea></label>
 </form>
-{{if .Error}}<p role="alert">{{.Error}}</p>{{else}}{{.Fragment}}{{end}}
+<div id="preview" aria-live="polite">{{if .Error}}<p role="alert">{{.Error}}</p>{{else}}{{.Fragment}}{{end}}</div>
 <div class="raw">The email on its own: <a href="/email.html?{{.Query}}">HTML</a> · <a href="/email.txt?{{.Query}}">text</a></div>
 </main>
+<script>
+// Re-render as you type: fetch the new preview, keep the open tab, and keep the address and the
+// raw links in step with the form.
+const form = document.querySelector("form");
+const out = document.getElementById("preview");
+let timer, latest = 0;
+async function update() {
+  const query = new URLSearchParams(new FormData(form)).toString();
+  const mine = ++latest;
+  const response = await fetch("/preview?" + query);
+  const body = await response.text();
+  if (mine !== latest) return; // a newer render has started
+  const open = out.querySelector("input[type=radio]:checked")?.dataset.tab;
+  if (response.ok) {
+    out.innerHTML = body;
+    const again = open && out.querySelector('input[type=radio][data-tab="' + open + '"]');
+    if (again) again.checked = true;
+  } else {
+    out.replaceChildren(Object.assign(document.createElement("p"), { role: "alert", textContent: body }));
+  }
+  history.replaceState(null, "", "/?" + query);
+  document.querySelectorAll(".raw a").forEach(a => { a.search = "?" + query; });
+}
+form.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(update, 250); });
+form.addEventListener("submit", event => { event.preventDefault(); update(); });
+</script>
 </body>
 </html>`))
 
 func newHandler(base string) http.Handler {
 	emails := mjmltemplate.Must(mjmltemplate.New(
 		mjmltemplate.WithBaseURL(base),
-		mjmltemplate.WithFuncs(template.FuncMap{"dollars": dollars}),
+		mjmltemplate.WithFuncs(template.FuncMap{"dollars": dollars, "paragraphs": paragraphs}),
 	).ParseFS(emailFiles, "email/*"))
 	render := func(r *http.Request) (form, mjmltemplate.Parts, error) {
 		f := readForm(r)
@@ -150,31 +192,43 @@ func newHandler(base string) http.Handler {
 		return f, parts, err
 	}
 
+	fragment := func(r *http.Request) (template.HTML, error) {
+		f, parts, err := render(r)
+		if err != nil {
+			return "", err
+		}
+		return preview.Fragment(preview.Message{
+			From:        f.Business + " <accounts@paperplane.example>",
+			To:          []string{"sam@client.example"},
+			Bcc:         []string{"accounts@paperplane.example"},
+			Subject:     parts.Subject,
+			HTML:        parts.HTML,
+			Text:        parts.Text,
+			Attachments: []preview.Attachment{{Name: "INV-0042.pdf", Type: "application/pdf", Size: 48213}},
+		}, preview.Options{Links: f.Links})
+	}
+
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
-		f, parts, err := render(r)
-		data := map[string]any{"Form": f, "Query": template.URL(r.URL.RawQuery)}
-		if err != nil {
+		data := map[string]any{"Form": readForm(r), "Query": template.URL(r.URL.RawQuery)}
+		if html, err := fragment(r); err != nil {
 			data["Error"] = err.Error()
 		} else {
-			fragment, err := preview.Fragment(preview.Message{
-				From:        f.Business + " <accounts@paperplane.example>",
-				To:          []string{"sam@client.example"},
-				Bcc:         []string{"accounts@paperplane.example"},
-				Subject:     parts.Subject,
-				HTML:        parts.HTML,
-				Text:        parts.Text,
-				Attachments: []preview.Attachment{{Name: "INV-0042.pdf", Type: "application/pdf", Size: 48213}},
-			}, preview.Options{Links: f.Links})
-			if err != nil {
-				data["Error"] = err.Error()
-			}
-			data["Fragment"] = fragment
+			data["Fragment"] = html
 		}
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		if err := page.Execute(w, data); err != nil {
 			log.Print(err)
 		}
+	})
+	mux.HandleFunc("GET /preview", func(w http.ResponseWriter, r *http.Request) {
+		html, err := fragment(r)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		fmt.Fprint(w, html)
 	})
 	mux.HandleFunc("GET /email.html", func(w http.ResponseWriter, r *http.Request) {
 		_, parts, err := render(r)
