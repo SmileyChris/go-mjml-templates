@@ -22,14 +22,14 @@ func TestThePreviewPageShowsTheInvoiceEmail(t *testing.T) {
 	}
 }
 
-func TestTheFormHasBusinessNoteAndLinksAndNoButton(t *testing.T) {
+func TestTheFormHasBusinessAndNoteOnly(t *testing.T) {
 	_, body := get(t, "/")
-	for _, want := range []string{`name="business"`, `<textarea name="note"`, `name="links"`} {
+	for _, want := range []string{`name="business"`, `<textarea name="note"`} {
 		if !strings.Contains(body, want) {
 			t.Errorf("form is missing %s", want)
 		}
 	}
-	for _, gone := range []string{"<button", `name="names"`, `name="total"`} {
+	for _, gone := range []string{"<button", `name="names"`, `name="total"`, `name="links"`} {
 		if strings.Contains(body, gone) {
 			t.Errorf("form still has %s", gone)
 		}
@@ -43,9 +43,6 @@ func TestThePreviewFragmentIsServedForTheLiveUpdate(t *testing.T) {
 	}
 	if !strings.Contains(body, "Acme invoice INV-0042") {
 		t.Error("business not used")
-	}
-	if !strings.Contains(get2(t, "/preview?links=1"), `sandbox="allow-popups`) {
-		t.Error("links option not passed")
 	}
 }
 
@@ -94,7 +91,8 @@ func TestAnAddressInTheNoteIsALinkInTheEmail(t *testing.T) {
 	if strings.Contains(html, `href="javascript:`) {
 		t.Error("javascript: linked")
 	}
-	if live := get2(t, "/preview?links=1&"+q.Encode()); !strings.Contains(live, "href=&#34;https://x.test/a?b=1&amp;amp;c=2&#34;") {
-		t.Error("the link is not live in the HTML tab")
+	// The preview keeps it disarmed, showing where it points.
+	if shown := get2(t, "/preview?links=1&"+q.Encode()); !strings.Contains(shown, "href=&#34;#&#34; title=&#34;https://x.test/a?b=1&amp;amp;c=2&#34;") {
+		t.Error("the link is not disarmed in the HTML tab")
 	}
 }

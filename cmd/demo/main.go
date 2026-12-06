@@ -1,5 +1,5 @@
 // Command demo shows the example invoice email in the preview page, re-rendered as you change the
-// business name, the note or live links: try <script> or " in one and watch it stay text.
+// business name or the note: try <script> or " in one and watch it stay text.
 //
 //	go run github.com/SmileyChris/go-mjml-templates/cmd/demo@latest
 //	go run ./cmd/demo -addr :9000
@@ -95,7 +95,6 @@ func paragraphs(note string) template.HTML {
 // form is the demo's inputs, with the example's values as defaults.
 type form struct {
 	Business, Note string
-	Links          bool
 }
 
 func readForm(r *http.Request) form {
@@ -109,8 +108,7 @@ func readForm(r *http.Request) form {
 	return form{
 		Business: value("business", "Paperplane"),
 		// A textarea sends CRLF line breaks.
-		Note:  strings.ReplaceAll(value("note", "Thanks for a great month.\n\nThe new booking page is live."), "\r\n", "\n"),
-		Links: q.Get("links") != "",
+		Note: strings.ReplaceAll(value("note", "Thanks for a great month.\n\nThe new booking page is live."), "\r\n", "\n"),
 	}
 }
 
@@ -142,10 +140,8 @@ var page = template.Must(template.New("page").Parse(`<!doctype html>
   form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: .75rem; align-items: start; margin-bottom: 1rem; }
   @media (max-width: 40rem) { form { grid-template-columns: minmax(0, 1fr); } }
   label { display: grid; gap: .2rem; font-size: .85rem; color: #6b7280; }
-  label.check { display: flex; gap: .4rem; align-items: center; }
   input[type=text], textarea { font: inherit; padding: .4rem .5rem; border: 1px solid #d9dce1; border-radius: .4rem; background: #fff; color: #1f2933; }
   textarea { resize: vertical; min-height: 5.5rem; }
-  .side { display: grid; gap: .75rem; }
   .raw { font-size: .85rem; margin-top: .75rem; }
   .raw a { color: #2563eb; }
   @media (prefers-color-scheme: dark) {
@@ -160,10 +156,7 @@ var page = template.Must(template.New("page").Parse(`<!doctype html>
 <h1>go-mjml-templates demo</h1>
 <p>The example invoice email, rendered and previewed. Change what goes into it; try <code>&lt;script&gt;</code> or a <code>"</code>.</p>
 <form>
-  <div class="side">
-    <label>Business<input type="text" name="business" value="{{.Form.Business}}"></label>
-    <label class="check"><input type="checkbox" name="links" value="1"{{if .Form.Links}} checked{{end}}> Live links</label>
-  </div>
+  <label>Business<input type="text" name="business" value="{{.Form.Business}}"></label>
   <label>Note<textarea name="note" rows="4">{{.Form.Note}}</textarea></label>
 </form>
 <div id="preview" aria-live="polite">{{if .Error}}<p role="alert">{{.Error}}</p>{{else}}{{.Fragment}}{{end}}</div>
@@ -222,7 +215,7 @@ func newHandler(base string) http.Handler {
 			HTML:        parts.HTML,
 			Text:        parts.Text,
 			Attachments: []preview.Attachment{{Name: "INV-0042.pdf", Type: "application/pdf", Size: 48213}},
-		}, preview.Options{Links: f.Links})
+		}, preview.Options{})
 	}
 
 	mux := http.NewServeMux()
