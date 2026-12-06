@@ -6,7 +6,7 @@ import (
 	"html/template"
 	"time"
 
-	mjmltemplate "github.com/SmileyChris/mjml-templates"
+	mjmltemplate "github.com/SmileyChris/go-mjml-templates"
 )
 
 //go:embed testdata/example/*

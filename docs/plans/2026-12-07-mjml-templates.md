@@ -4,7 +4,7 @@
 
 **Goal:** A Go port of `django-mjml-templates`: email written as MJML in Go templates, rendered to a subject, HTML and plain text with absolute links, plus the same preview page (Inbox / HTML / Text tabs).
 
-**Architecture:** One module, `github.com/SmileyChris/mjml-templates`, no PocketBase dependency. The root package `mjmltemplate` parses a `fs.FS` of `.mjml` pages, `_`-prefixed partials and `.txt` siblings; `Render` runs `html/template` → numeric entities → gomjml → absolutise → subject from `<title>` → text from the `.txt` sibling. The `preview` subpackage takes a plain `preview.Message` and returns the preview markup. Consumers (Smilehaus, Rental Cart) turn `Parts` into their own mail message.
+**Architecture:** One module, `github.com/SmileyChris/go-mjml-templates`, no PocketBase dependency. The root package `mjmltemplate` parses a `fs.FS` of `.mjml` pages, `_`-prefixed partials and `.txt` siblings; `Render` runs `html/template` → numeric entities → gomjml → absolutise → subject from `<title>` → text from the `.txt` sibling. The `preview` subpackage takes a plain `preview.Message` and returns the preview markup. Consumers (Smilehaus, Rental Cart) turn `Parts` into their own mail message.
 
 **Tech Stack:** Go 1.24+, `html/template`, `text/template`, `github.com/preslavrachev/gomjml` v0.16.0. Tests: standard `testing`, `testing/fstest`.
 
@@ -16,7 +16,7 @@ with its tests in `tests/`. Where this plan and the Python differ, the plan's **
 
 ## Global Constraints
 
-- Module path `github.com/SmileyChris/mjml-templates`; root package name `mjmltemplate`; subpackage `preview` (package `preview`). Local checkout `~/dev/packages/mjml-templates`.
+- Module path `github.com/SmileyChris/go-mjml-templates`; root package name `mjmltemplate`; subpackage `preview` (package `preview`). Local checkout `~/dev/packages/mjml-templates`.
 - `go 1.24` in `go.mod` (gomjml's floor; Smilehaus and Rental Cart are on 1.27). Only dependency: `github.com/preslavrachev/gomjml v0.16.0`.
 - No PocketBase, no `net/smtp`, no mail-sending code in the module.
 - html2text is **not** ported. A page with no `.txt` sibling is a parse error unless the caller gave `WithTextFallback`.
@@ -80,7 +80,7 @@ mjml-templates/
 **Interfaces:**
 - Produces: `type Compiler interface { Compile(mjml string) (string, error) }`; `func Gomjml() Compiler`; `func numericEntities(s string) string` (unexported).
 
-- [ ] **Step 1:** `git init`, `go mod init github.com/SmileyChris/mjml-templates`, set `go 1.24`, `go get github.com/preslavrachev/gomjml@v0.16.0`. MIT `LICENSE` copied from the Python repo.
+- [ ] **Step 1:** `git init`, `go mod init github.com/SmileyChris/go-mjml-templates`, set `go 1.24`, `go get github.com/preslavrachev/gomjml@v0.16.0`. MIT `LICENSE` copied from the Python repo.
 - [ ] **Step 2: Fixture.** `testdata/invoice.mjml` is already there: invoicing's invoice email rendered to raw MJML with its named entities intact (sample business "Tactful", invoice INV-0042, recipient "Sam").
 - [ ] **Step 3: Failing tests** in `compile_test.go`:
   - `TestNumericEntities`: `"a&nbsp;b&zwnj;&mdash;"` → `"a&#160;b&#8204;&#8212;"`; `"&amp;&lt;&gt;&quot;&apos;&#39;&#x27;"` unchanged; `"&notanentity;"` unchanged; `"AT&T"` unchanged.
@@ -230,11 +230,11 @@ mjml-templates/
 
 **Files:** Create `README.md`, `CHANGELOG.md`, `docs/` (Markdown, no site generator).
 
-- [ ] **Step 1:** README in the Python README's shape: one-line pitch; install (`go get github.com/SmileyChris/mjml-templates`); write an email (layout + page); render it; hand `Parts` to your mailer (a 6-line PocketBase `mailer.Message` snippet as the example); preview it. Link to the Python package as the sibling.
+- [ ] **Step 1:** README in the Python README's shape: one-line pitch; install (`go get github.com/SmileyChris/go-mjml-templates`); write an email (layout + page); render it; hand `Parts` to your mailer (a 6-line PocketBase `mailer.Message` snippet as the example); preview it. Link to the Python package as the sibling.
 - [ ] **Step 2:** `docs/`: port `how-to/write-a-layout`, `absolute-urls`, `preview-an-email`, `customise-preview`, `test-an-email` (catalogue test with `Names()`, as in Rental Cart's `email_catalogue_test.go`), `reference/api`, `reference/preview`, `explanation/how-a-render-works`. Rewrite for Go; drop `send-from-a-task` and anything about Sites. Add `explanation/plain-text.md`: why there is no html2text yet, and how `WithTextFallback` takes one.
 - [ ] **Step 3:** `CHANGELOG.md` with `0.1.0`. `go vet ./... && go test -race ./...` clean.
 - [ ] **Step 4:** Commit: `docs: README, how-tos and reference for the Go port`.
-- [ ] **Step 5:** **Ask Chris** before `gh repo create SmileyChris/mjml-templates --public`, pushing, and tagging `v0.1.0`. Smilehaus's Docker build needs a tagged module, not a `replace`.
+- [ ] **Step 5:** **Ask Chris** before `gh repo create SmileyChris/go-mjml-templates --public`, pushing, and tagging `v0.1.0`. Smilehaus's Docker build needs a tagged module, not a `replace`.
 
 ---
 

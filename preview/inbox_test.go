@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	mjmltemplate "github.com/SmileyChris/mjml-templates"
+	mjmltemplate "github.com/SmileyChris/go-mjml-templates"
 )
 
 func compiled(t *testing.T, preview string) string {

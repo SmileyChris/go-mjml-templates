@@ -1,7 +1,7 @@
 # API reference
 
 ```go
-import mjmltemplate "github.com/SmileyChris/mjml-templates"
+import mjmltemplate "github.com/SmileyChris/go-mjml-templates"
 ```
 
 ## Making a set

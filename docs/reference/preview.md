@@ -1,7 +1,7 @@
 # Preview reference
 
 ```go
-import "github.com/SmileyChris/mjml-templates/preview"
+import "github.com/SmileyChris/go-mjml-templates/preview"
 
 func Fragment(m Message, o Options) (template.HTML, error)
 func Page(m Message, heading string, o Options) (template.HTML, error)

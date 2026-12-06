@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/SmileyChris/mjml-templates/preview"
+	"github.com/SmileyChris/go-mjml-templates/preview"
 )
 
 func ExamplePage() {

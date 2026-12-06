@@ -1,4 +1,4 @@
-# mjml-templates
+# go-mjml-templates
 
 **Email that's just another Go template.** [MJML](https://mjml.io/) is a markup that compiles to
 responsive email HTML. Write it in `.mjml` files with Go's `html/template` (layouts, partials,
@@ -12,7 +12,7 @@ with the same render and the same preview page.
 ## Install
 
 ```sh
-go get github.com/SmileyChris/mjml-templates
+go get github.com/SmileyChris/go-mjml-templates
 ```
 
 ## Write an email
@@ -100,4 +100,4 @@ Build the preview from the same function the sender uses, so what you look at is
 - Reference: [API](docs/reference/api.md), [preview](docs/reference/preview.md)
 - Explanation: [how a render works](docs/explanation/how-a-render-works.md), [the plain-text part](docs/explanation/plain-text.md)
 
-Full API docs: `go doc -all github.com/SmileyChris/mjml-templates`.
+Full API docs: `go doc -all github.com/SmileyChris/go-mjml-templates`.

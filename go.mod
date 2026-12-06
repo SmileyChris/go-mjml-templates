@@ -1,4 +1,4 @@
-module github.com/SmileyChris/mjml-templates
+module github.com/SmileyChris/go-mjml-templates
 
 go 1.24.4
 
