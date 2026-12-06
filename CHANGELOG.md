@@ -8,5 +8,7 @@ First release: a Go port of django-mjml-templates 1.3.1.
 - `Render` gives the subject (from `<mj-title>` or given), the HTML with absolute links, and the
   plain text from a `.txt` sibling.
 - Escaped values stay escaped through the compiler, in content and attributes.
+- The `note` package: a typed message as email paragraphs and plain text, with `*bold*`,
+  `` `code` ``, `[words](url)` and bare addresses.
 - The `preview` package: the same Inbox, HTML and Text preview as the Python package.
 - Not yet: plain text made from the HTML. `WithTextFallback` takes one.

@@ -85,7 +85,7 @@ func TestTheRawPartsAreServedWithAbsoluteLinks(t *testing.T) {
 func TestAnAddressInTheNoteIsALinkInTheEmail(t *testing.T) {
 	q := url.Values{"note": {"See https://x.test/a?b=1&c=2. Or javascript:alert(1)"}}
 	html := get2(t, "/email.html?"+q.Encode())
-	if !strings.Contains(html, `<a href="https://x.test/a?b=1&amp;c=2">https://x.test/a?b=1&amp;c=2</a>.`) {
+	if !strings.Contains(html, `<a href="https://x.test/a?b=1&amp;c=2" style="color:#1d6fa5">x.test/a?b=1&amp;c=2</a>.`) {
 		t.Error("bare address not linked, or the full stop was taken into it")
 	}
 	if strings.Contains(html, `href="javascript:`) {
@@ -98,7 +98,7 @@ func TestAnAddressInTheNoteIsALinkInTheEmail(t *testing.T) {
 }
 
 func TestTheDefaultNoteHasALink(t *testing.T) {
-	if html := get2(t, "/email.html"); !strings.Contains(html, `<a href="https://booking.example.com/">https://booking.example.com/</a>`) {
+	if html := get2(t, "/email.html"); !strings.Contains(html, `<a href="https://booking.example.com/" style="color:#1d6fa5">booking.example.com/</a>`) {
 		t.Error("the default note's address is not a link")
 	}
 }
@@ -126,5 +126,18 @@ func TestTheInvoicePDFIsServedAndItsChipLinksToIt(t *testing.T) {
 func TestThePDFEscapesItsText(t *testing.T) {
 	if got := pdfText(`a (b) \c`); got != `a \(b\) \\c` {
 		t.Errorf("%q", got)
+	}
+}
+
+func TestTheNoteTakesMarkup(t *testing.T) {
+	q := url.Values{"note": {"*Thanks* for `INV-0042`, [see the guide](https://x.test/guide)"}}
+	html := get2(t, "/email.html?"+q.Encode())
+	for _, want := range []string{"<strong>Thanks</strong>", ">INV-0042</code>", `<a href="https://x.test/guide" style="color:#1d6fa5">see the guide</a>`} {
+		if !strings.Contains(html, want) {
+			t.Errorf("HTML is missing %s", want)
+		}
+	}
+	if text := get2(t, "/email.txt?"+q.Encode()); !strings.Contains(text, "Thanks for INV-0042, see the guide (https://x.test/guide)") {
+		t.Errorf("text: %s", text)
 	}
 }

@@ -9,15 +9,14 @@ import (
 	"embed"
 	"flag"
 	"fmt"
-	stdhtml "html"
 	"html/template"
 	"log"
 	"net/http"
-	"regexp"
 	"strings"
 	"time"
 
 	mjmltemplate "github.com/SmileyChris/go-mjml-templates"
+	"github.com/SmileyChris/go-mjml-templates/note"
 	"github.com/SmileyChris/go-mjml-templates/preview"
 )
 
@@ -59,39 +58,6 @@ func dollars(amount float64) string {
 	return "$" + whole + cents
 }
 
-var blankLine = regexp.MustCompile(`\n\s*\n`)
-
-// bareURL is an http(s) address in a note, less trailing punctuation, as invoicing finds them.
-var bareURL = regexp.MustCompile(`https?://[^\s<>"'\x60]*[^\s<>"'\x60.,;:!?)\]]`)
-
-// linked is text escaped, with each bare address in it made a link.
-func linked(text string) string {
-	var b strings.Builder
-	at := 0
-	for _, m := range bareURL.FindAllStringIndex(text, -1) {
-		url := stdhtml.EscapeString(text[m[0]:m[1]])
-		b.WriteString(stdhtml.EscapeString(text[at:m[0]]))
-		fmt.Fprintf(&b, `<a href="%s">%s</a>`, url, url)
-		at = m[1]
-	}
-	b.WriteString(stdhtml.EscapeString(text[at:]))
-	return b.String()
-}
-
-// paragraphs is a note as HTML: escaped, a blank line starting a paragraph, a single newline a <br>,
-// and a bare address a link.
-func paragraphs(note string) template.HTML {
-	var b strings.Builder
-	for i, para := range blankLine.Split(strings.TrimSpace(note), -1) {
-		margin := "0"
-		if i > 0 {
-			margin = "14px 0 0"
-		}
-		fmt.Fprintf(&b, `<p style="margin: %s">%s</p>`, margin, strings.ReplaceAll(linked(para), "\n", "<br>"))
-	}
-	return template.HTML(b.String())
-}
-
 // form is the demo's inputs, with the example's values as defaults.
 type form struct {
 	Business, Note string
@@ -108,7 +74,7 @@ func readForm(r *http.Request) form {
 	return form{
 		Business: value("business", "Paperplane"),
 		// A textarea sends CRLF line breaks.
-		Note: strings.ReplaceAll(value("note", "Thanks for a great month.\n\nThe new booking page is live at https://booking.example.com/"), "\r\n", "\n"),
+		Note: strings.ReplaceAll(value("note", "*Thanks* for a great month.\n\nThe new booking page is live at https://booking.example.com/ and [the guide](https://booking.example.com/guide) walks through it."), "\r\n", "\n"),
 	}
 }
 
@@ -202,7 +168,8 @@ func pdfURL(r *http.Request) string {
 func newHandler(base string) http.Handler {
 	emails := mjmltemplate.Must(mjmltemplate.New(
 		mjmltemplate.WithBaseURL(base),
-		mjmltemplate.WithFuncs(template.FuncMap{"dollars": dollars, "paragraphs": paragraphs}),
+		mjmltemplate.WithFuncs(template.FuncMap{"dollars": dollars}),
+		mjmltemplate.WithFuncs(note.Funcs()),
 	).ParseFS(emailFiles, "email/*"))
 	render := func(r *http.Request) (form, mjmltemplate.Parts, error) {
 		f := readForm(r)

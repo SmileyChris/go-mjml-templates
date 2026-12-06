@@ -3,6 +3,7 @@
 | Page | For |
 |---|---|
 | [Write a shared layout](how-to/write-a-layout.md) | Layouts, partials, `.txt` siblings, embedding |
+| [Format a note](how-to/format-a-note.md) | A typed message with paragraphs, links and a little markup |
 | [Make links absolute](how-to/absolute-urls.md) | The base URL and `{{mjmlBase}}` |
 | [Preview an email](how-to/preview-an-email.md) | A preview handler, attachments, links, tabs |
 | [Customise the preview](how-to/customise-preview.md) | Colours, fonts, blocks |

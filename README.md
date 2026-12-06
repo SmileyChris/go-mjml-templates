@@ -102,13 +102,14 @@ go run github.com/SmileyChris/go-mjml-templates/cmd/demo@latest
 
 Then open http://localhost:8080. It's an invoice email (its templates are in
 [cmd/demo/email](cmd/demo/email)) in the preview page, re-rendered as you type: change the business
-name or the note (a blank line starts a paragraph, and an address becomes a link). Put `<script>`
+name or the note (a blank line starts a paragraph, and `*bold*`, `` `code` ``,
+`[words](https://…)` and bare addresses work). Put `<script>`
 or a `"` in one and it stays text. The attached PDF opens from its chip, and the email's HTML and
 text are linked under the preview. `-addr` picks another address.
 
 ## Documentation
 
-- How-to: [a shared layout](docs/how-to/write-a-layout.md), [absolute links](docs/how-to/absolute-urls.md), [previewing](docs/how-to/preview-an-email.md), [customising the preview](docs/how-to/customise-preview.md), [testing](docs/how-to/test-an-email.md)
+- How-to: [a shared layout](docs/how-to/write-a-layout.md), [a typed note](docs/how-to/format-a-note.md), [absolute links](docs/how-to/absolute-urls.md), [previewing](docs/how-to/preview-an-email.md), [customising the preview](docs/how-to/customise-preview.md), [testing](docs/how-to/test-an-email.md)
 - Reference: [API](docs/reference/api.md), [preview](docs/reference/preview.md)
 - Explanation: [how a render works](docs/explanation/how-a-render-works.md), [the plain-text part](docs/explanation/plain-text.md)
 
