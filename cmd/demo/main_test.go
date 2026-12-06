@@ -96,3 +96,9 @@ func TestAnAddressInTheNoteIsALinkInTheEmail(t *testing.T) {
 		t.Error("the link is not disarmed in the HTML tab")
 	}
 }
+
+func TestTheDefaultNoteHasALink(t *testing.T) {
+	if html := get2(t, "/email.html"); !strings.Contains(html, `<a href="https://booking.example.com/">https://booking.example.com/</a>`) {
+		t.Error("the default note's address is not a link")
+	}
+}

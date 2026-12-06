@@ -108,7 +108,7 @@ func readForm(r *http.Request) form {
 	return form{
 		Business: value("business", "Paperplane"),
 		// A textarea sends CRLF line breaks.
-		Note: strings.ReplaceAll(value("note", "Thanks for a great month.\n\nThe new booking page is live."), "\r\n", "\n"),
+		Note: strings.ReplaceAll(value("note", "Thanks for a great month.\n\nThe new booking page is live at https://booking.example.com/"), "\r\n", "\n"),
 	}
 }
 
