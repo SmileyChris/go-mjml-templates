@@ -31,6 +31,10 @@ is a page, named by its path as matched: `emails.Render("email/receipt.mjml", da
 
 Because the base name is the name, two shared files with the same name in different folders clash.
 
+Shared files parse in name order, then the page. A later `{{define}}` replaces an earlier one, so a
+page's own blocks always win, and a `_branded.mjml` that defines a block and calls `_base.mjml`
+fills that layout's block. Name a layout that builds on another so it sorts after it.
+
 Embed with a glob, `//go:embed email/*`. A `//go:embed email` of the directory leaves out every
 file starting with `_`, and the page then fails to parse, naming the missing layout.
 
