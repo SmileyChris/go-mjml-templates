@@ -9,12 +9,12 @@ func TestChooseTabs(t *testing.T) {
 	all := [3]bool{true, true, true} // has inbox, html, text
 	textOnly := [3]bool{true, false, true}
 	cases := []struct {
-		name               string
-		has                [3]bool
-		tab                string
-		tabs               []string
-		shown              []string
-		opened, rowOpens   string
+		name             string
+		has              [3]bool
+		tab              string
+		tabs             []string
+		shown            []string
+		opened, rowOpens string
 	}{
 		{"tabs_are_inbox_html_text_with_the_first_open_by_default", all, "", nil, []string{"inbox", "html", "text"}, "inbox", "html"},
 		{"no_inbox_opens_html", [3]bool{false, true, true}, "", nil, []string{"html", "text"}, "html", "html"},
