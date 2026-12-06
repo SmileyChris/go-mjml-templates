@@ -1,0 +1,65 @@
+
+<mjml>
+<mj-head>
+  <mj-title>Tactful invoice INV-0042 — November 2026</mj-title>
+  
+  <mj-preview>$1,234.50 NZD, due 20 Dec. Thanks for a great month.&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</mj-preview>
+  <mj-font name="Manrope" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700" />
+  <mj-attributes>
+    <mj-all font-family="Manrope, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" />
+    <mj-section padding="0" />
+    <mj-column padding="0" />
+    <mj-text font-size="15px" line-height="1.55" color="#182231" padding="0 0 14px" />
+    <mj-table font-size="14px" line-height="1.45" color="#182231" padding="0 0 16px" cellpadding="0" cellspacing="0" />
+    <mj-button background-color="#1d6fa5" color="#ffffff" font-weight="600" font-size="15px" border-radius="6px" inner-padding="11px 20px" padding="4px 0 18px" align="left" />
+    <mj-class name="h2" font-size="12px" font-weight="700" letter-spacing="0.12em" text-transform="uppercase" color="#4f849b" padding="14px 0 6px" />
+    <mj-class name="lead" font-size="17px" font-weight="600" color="#182231" />
+    <mj-class name="muted" font-size="13px" color="#667387" />
+  </mj-attributes>
+  <mj-style>
+    a { color: #1d6fa5; }
+    .row td { border-top: 1px solid #e7eaee; padding: 9px 0; vertical-align: top; }
+    .row td.amt { text-align: right; padding-left: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .row .name { color: #1d6fa5; font-weight: 600; text-decoration: none; }
+    .row .sub { color: #667387; font-size: 13px; }
+    .callout { padding: 10px 14px; border-left: 4px solid; }
+    .warn { background: #fbf0d5; border-color: #7a5200; color: #7a5200; }
+    .danger { background: #fdeae7; border-color: #a5271b; color: #a5271b; }
+    .kv td { padding: 4px 0; vertical-align: top; }
+    .kv td.k { color: #667387; padding-right: 16px; white-space: nowrap; }
+  </mj-style>
+</mj-head>
+<mj-body background-color="#f2f4f6" width="600px">
+  <mj-section padding="24px 0 0"><mj-column></mj-column></mj-section>
+  
+  
+  <mj-section background-color="#182231" padding="16px 28px" border-radius="8px 8px 0 0">
+    <mj-column>
+      <mj-text padding="0" color="#ffffff" line-height="1" font-family="Georgia, 'Liberation Serif', serif" font-size="26px" letter-spacing="0.03em">Tactful</mj-text>
+    </mj-column>
+  </mj-section>
+  
+  <mj-section background-color="#ffffff" padding="26px 28px 10px">
+    <mj-column>
+
+<mj-text>Kia ora Sam,</mj-text>
+
+<mj-text><div class="email-note"><p style="margin:0">Thanks for a great month.</p></div></mj-text>
+<mj-text>Invoice <strong>INV-0042</strong> for November 2026 is attached.</mj-text>
+<mj-table class="kv" padding="0 0 8px"><tr class="kv">
+  <td class="k">Total</td><td><strong>$1234.50 NZD</strong></td></tr><tr class="kv">
+  <td class="k">Due</td><td>20 December 2026</td></tr>
+</mj-table>
+<mj-button href="/i/abc/">View invoice</mj-button>
+<mj-text>,<br>Tactful</mj-text>
+
+
+    </mj-column>
+  </mj-section>
+
+<mj-section background-color="#ffffff" padding="0 28px 22px" border-radius="0 0 8px 8px"><mj-column></mj-column></mj-section>
+
+  <mj-section padding="0 0 24px"><mj-column></mj-column></mj-section>
+</mj-body>
+</mjml>
+
