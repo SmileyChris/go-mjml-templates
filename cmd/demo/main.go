@@ -61,7 +61,25 @@ func dollars(amount float64) string {
 
 var blankLine = regexp.MustCompile(`\n\s*\n`)
 
-// paragraphs is a note as HTML: escaped, a blank line starting a paragraph and a single newline a <br>.
+// bareURL is an http(s) address in a note, less trailing punctuation, as invoicing finds them.
+var bareURL = regexp.MustCompile(`https?://[^\s<>"'\x60]*[^\s<>"'\x60.,;:!?)\]]`)
+
+// linked is text escaped, with each bare address in it made a link.
+func linked(text string) string {
+	var b strings.Builder
+	at := 0
+	for _, m := range bareURL.FindAllStringIndex(text, -1) {
+		url := stdhtml.EscapeString(text[m[0]:m[1]])
+		b.WriteString(stdhtml.EscapeString(text[at:m[0]]))
+		fmt.Fprintf(&b, `<a href="%s">%s</a>`, url, url)
+		at = m[1]
+	}
+	b.WriteString(stdhtml.EscapeString(text[at:]))
+	return b.String()
+}
+
+// paragraphs is a note as HTML: escaped, a blank line starting a paragraph, a single newline a <br>,
+// and a bare address a link.
 func paragraphs(note string) template.HTML {
 	var b strings.Builder
 	for i, para := range blankLine.Split(strings.TrimSpace(note), -1) {
@@ -69,8 +87,7 @@ func paragraphs(note string) template.HTML {
 		if i > 0 {
 			margin = "14px 0 0"
 		}
-		lines := strings.Split(stdhtml.EscapeString(para), "\n")
-		fmt.Fprintf(&b, `<p style="margin: %s">%s</p>`, margin, strings.Join(lines, "<br>"))
+		fmt.Fprintf(&b, `<p style="margin: %s">%s</p>`, margin, strings.ReplaceAll(linked(para), "\n", "<br>"))
 	}
 	return template.HTML(b.String())
 }

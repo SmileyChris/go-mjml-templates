@@ -84,3 +84,17 @@ func TestTheRawPartsAreServedWithAbsoluteLinks(t *testing.T) {
 		t.Error(text)
 	}
 }
+
+func TestAnAddressInTheNoteIsALinkInTheEmail(t *testing.T) {
+	q := url.Values{"note": {"See https://x.test/a?b=1&c=2. Or javascript:alert(1)"}}
+	html := get2(t, "/email.html?"+q.Encode())
+	if !strings.Contains(html, `<a href="https://x.test/a?b=1&amp;c=2">https://x.test/a?b=1&amp;c=2</a>.`) {
+		t.Error("bare address not linked, or the full stop was taken into it")
+	}
+	if strings.Contains(html, `href="javascript:`) {
+		t.Error("javascript: linked")
+	}
+	if live := get2(t, "/preview?links=1&"+q.Encode()); !strings.Contains(live, "href=&#34;https://x.test/a?b=1&amp;amp;c=2&#34;") {
+		t.Error("the link is not live in the HTML tab")
+	}
+}
