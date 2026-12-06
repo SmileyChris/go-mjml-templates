@@ -141,3 +141,26 @@ func TestTheNoteTakesMarkup(t *testing.T) {
 		t.Errorf("text: %s", text)
 	}
 }
+
+func TestThePDFIsLaidOutLikeAnInvoice(t *testing.T) {
+	pdf := string(invoicePDF(form{Business: "Acme", Note: ""}.email()))
+	for _, want := range []string{
+		"0.094 0.133 0.192 rg", // the navy band, from the business's neutral colour
+		"(TAX INVOICE)", "(Bill to)", "(Sam)", "(Invoice)", "(INV-0042)", "(Due)",
+		"(Description)", "(Amount)", "(Design and development, November 2026)",
+		"($1,073.48)", "(GST 15%)", "($161.02)", "(Total NZD)", "($1,234.50)",
+		"(Pay to)", "(12-3456-0123456-00)",
+		"/Helvetica-Bold",
+	} {
+		if !strings.Contains(pdf, want) {
+			t.Errorf("PDF is missing %s", want)
+		}
+	}
+}
+
+func TestTextWidthRightAlignsAmounts(t *testing.T) {
+	// Helvetica: digits and $ are 556/1000 of the size, , and . 278.
+	if got := textWidth("$1,234.50", 10); got != (556*7+278*2)*10/1000.0 {
+		t.Errorf("%v", got)
+	}
+}
