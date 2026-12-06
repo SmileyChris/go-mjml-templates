@@ -9,10 +9,12 @@ import (
 func TestNumericEntities(t *testing.T) {
 	cases := map[string]string{
 		"a&nbsp;b&zwnj;&mdash;": "a&#160;b&#8204;&#8212;",
-		// The five XML knows, and numeric references, are left for the parser.
-		"&amp;&lt;&gt;&quot;&apos;&#39;&#x27;": "&amp;&lt;&gt;&quot;&apos;&#39;&#x27;",
-		"&notanentity;":                         "&notanentity;",
-		"AT&T":                                  "AT&T",
+		// gomjml turns &lt; and &gt; in a tag's content back into < and >, real markup, but
+		// leaves a numeric reference as written; so only &amp; stays named.
+		"&amp;&lt;&gt;&quot;&apos;": "&amp;&#60;&#62;&#34;&#39;",
+		"&#39;&#x27;":               "&#39;&#x27;",
+		"&notanentity;":             "&notanentity;",
+		"AT&T":                      "AT&T",
 	}
 	for in, want := range cases {
 		if got := numericEntities(in); got != want {
@@ -26,7 +28,7 @@ func TestGomjmlCompilesTheInvoice(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	html, err := Gomjml().Compile(numericEntities(string(src)))
+	html, err := Gomjml().Compile(shield(string(src)))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -46,5 +48,19 @@ func TestGomjmlCompilesTheInvoice(t *testing.T) {
 func TestGomjmlReportsBadMJML(t *testing.T) {
 	if _, err := Gomjml().Compile("<mjml><mj-body><mj-section>"); err == nil {
 		t.Error("expected an error for unclosed MJML")
+	}
+}
+
+func TestShieldKeepsEscapedMarkupEscapedThroughTheCompiler(t *testing.T) {
+	in := "&lt;&#60;&#x3C;&#060;|&gt;&#62;&#x3e;|&amp;&#38;&#x26;|&nbsp;|"
+	shielded := shield(in)
+	for _, ref := range []string{"&lt;", "&#60;", "&gt;", "&amp;", "&#38;", "&nbsp;"} {
+		if strings.Contains(shielded, ref) {
+			t.Errorf("shield left %s in %q", ref, shielded)
+		}
+	}
+	want := "&lt;&lt;&lt;&lt;|&gt;&gt;&gt;|&amp;&amp;&amp;|&#160;|���"
+	if got := unshield(shielded); got != want {
+		t.Errorf("unshield(shield(x)) = %q, want %q", got, want)
 	}
 }
