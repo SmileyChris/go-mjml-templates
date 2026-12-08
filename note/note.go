@@ -32,9 +32,18 @@ var (
 // codeStyle opens inline code, styled inline: mail clients drop a <style>.
 const codeStyle = `<code style="font-family:Menlo,Consolas,monospace;font-size:90%;background:#eef1f4;padding:1px 4px;border-radius:3px">`
 
-// Funcs is noteHTML (HTML) and noteText (Text), for mjmltemplate.WithFuncs.
+// Funcs is noteHTML (HTML), notePlain (Plain) and noteText (Text), for mjmltemplate.WithFuncs.
 func Funcs() template.FuncMap {
-	return template.FuncMap{"noteHTML": HTML, "noteText": Text}
+	return template.FuncMap{"noteHTML": HTML, "notePlain": Plain, "noteText": Text}
+}
+
+// Plain escapes text and turns line breaks into <br>, with no markup at all.
+// Use it for raw user input (support replies, issue descriptions) where * or
+// URLs should stay literal text: the MJML compiler collapses whitespace, so
+// CSS white-space: pre-wrap alone runs lines together.
+func Plain(text string) template.HTML {
+	s := strings.ReplaceAll(text, "\r\n", "\n")
+	return template.HTML(strings.ReplaceAll(html.EscapeString(s), "\n", "<br>"))
 }
 
 // HTML is the note as paragraphs for an email, its links in linkColour.

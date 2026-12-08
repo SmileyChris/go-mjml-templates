@@ -59,11 +59,25 @@ func TestTheLinkColourIsEscaped(t *testing.T) {
 	}
 }
 
+func TestPlainKeepsLineBreaksWithoutMarkup(t *testing.T) {
+	in := "*literal* `code` https://x.nz <b>x</b>\r\nLine 2\n\nLine 4"
+	want := `*literal* ` + "`code`" + ` https://x.nz &lt;b&gt;x&lt;/b&gt;<br>Line 2<br><br>Line 4`
+	if got := string(Plain(in)); got != want {
+		t.Errorf("Plain:\n got %s\nwant %s", got, want)
+	}
+	if got := string(Plain("")); got != "" {
+		t.Errorf("empty Plain: %q", got)
+	}
+}
+
 func TestFuncsForATemplateSet(t *testing.T) {
 	f := Funcs()
 	html, ok := f["noteHTML"].(func(string, string) template.HTML)
 	if !ok || html("*a*", "#000") != `<p style="margin:0"><strong>a</strong></p>` {
 		t.Error("noteHTML")
+	}
+	if plain, ok := f["notePlain"].(func(string) template.HTML); !ok || plain("*a*\nb") != `*a*<br>b` {
+		t.Error("notePlain")
 	}
 	if text, ok := f["noteText"].(func(string) string); !ok || text("*a*") != "a" {
 		t.Error("noteText")

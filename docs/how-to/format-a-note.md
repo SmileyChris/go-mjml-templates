@@ -35,4 +35,16 @@ Pass your own, often from the data: `{{noteHTML . $.Brand.LinkColour}}`.
 A word link takes `https://`, `http://` or `mailto:` only: `[click](javascript:…)` stays as text.
 Everything else is escaped, so `<b>` shows as `<b>`.
 
-`note.HTML` and `note.Text` are the same two functions, for use outside a template.
+## Line breaks with no markup
+
+If you want raw user text (a support reply, an issue report) to keep its line breaks without turning
+`*bold*`, `` `code` `` or URLs into markup, use `notePlain` in the `.mjml`:
+
+```html
+<mj-text>{{notePlain .Message}}</mj-text>
+```
+
+The MJML compiler collapses whitespace, so CSS `white-space: pre-wrap` alone runs lines together;
+`notePlain` escapes HTML and turns each line break into `<br>`.
+
+`note.HTML`, `note.Plain` and `note.Text` are the same functions, for use outside a template.
