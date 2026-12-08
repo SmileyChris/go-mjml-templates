@@ -35,7 +35,7 @@
   .mjml-preview .mp-tabs { position: relative; }
   .mjml-preview .mp-tabs input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
   .mjml-preview .mp-bar { display: flex; flex-wrap: wrap; align-items: center; }
-  .mjml-preview .mp-bar > label { display: inline-block; padding: .6rem 1rem; cursor: pointer; user-select: none; border-bottom: 2px solid transparent; color: var(--_muted); }
+  .mjml-preview .mp-bar > label[data-tab] { display: inline-block; padding: .6rem 1rem; cursor: pointer; user-select: none; border-bottom: 2px solid transparent; color: var(--_muted); }
   .mjml-preview .mp-tabs.mp-single .mp-bar > label { display: none; }
   .mjml-preview .mp-tabs input[data-tab=inbox]:checked ~ .mp-bar > label[data-tab=inbox],
   .mjml-preview .mp-tabs input[data-tab=html]:checked ~ .mp-bar > label[data-tab=html],
@@ -43,6 +43,12 @@
   .mjml-preview .mp-tabs input[data-tab=inbox]:focus-visible ~ .mp-bar > label[data-tab=inbox],
   .mjml-preview .mp-tabs input[data-tab=html]:focus-visible ~ .mp-bar > label[data-tab=html],
   .mjml-preview .mp-tabs input[data-tab=text]:focus-visible ~ .mp-bar > label[data-tab=text] { outline: 2px solid var(--_accent); outline-offset: -2px; }
+  .mjml-preview .mp-width { display: none; margin-left: auto; margin-right: .75rem; padding: .2rem .6rem; border: 1px solid var(--_border); border-radius: calc(var(--_radius) * .5); font-size: .8rem; color: var(--_muted); cursor: pointer; user-select: none; }
+  .mjml-preview .mp-tabs:not(.mp-single) input[data-tab=html]:checked ~ .mp-bar > .mp-width { display: inline-block; }
+  .mjml-preview .mp-tabs .mp-narrow:checked ~ .mp-bar > .mp-width { color: var(--_text); border-color: var(--_accent); }
+  .mjml-preview .mp-tabs .mp-narrow:focus-visible ~ .mp-bar > .mp-width { outline: 2px solid var(--_accent); outline-offset: 2px; }
+  .mjml-preview .mp-tabs .mp-narrow:checked ~ .mp-p-html { background: var(--_border); }
+  .mjml-preview .mp-tabs .mp-narrow:checked ~ .mp-p-html iframe { width: 375px; max-width: 100%; margin: 0 auto; }
   .mjml-preview .mp-panel { display: none; border-top: 1px solid var(--_border); }
   .mjml-preview input[data-tab=html]:checked ~ .mp-p-html,
   .mjml-preview input[data-tab=text]:checked ~ .mp-p-text,
@@ -69,6 +75,7 @@
   .mjml-preview .mp-atts { display: flex; flex-basis: 100%; gap: .5rem; padding-left: 8.75rem; font-size: 13px; }
   .mjml-preview .mp-atts em { font-style: normal; border: 1px solid #dadce0; border-radius: 1rem; padding: .1rem .6rem; color: #3c4043; }
   .mjml-preview .mp-aside { margin-left: auto; padding: .6rem 1rem; color: var(--_muted); font-size: .85rem; }
+  .mjml-preview .mp-tabs:not(.mp-single) input[data-tab=html]:checked ~ .mp-bar > .mp-width + .mp-aside { margin-left: 0; }
 </style>
 {{block "style" .}}{{end}}
 {{if .css}}<style>{{.css}}</style>{{end}}
@@ -83,8 +90,8 @@
     {{if .attachments}}<ul class="mp-chips">{{range .attachments}}<li>{{if .URL}}<a href="{{.URL}}" target="_blank" rel="noopener" title="{{.Type}}">{{.Name}} · {{.Size}}</a>{{else}}<span title="{{.Type}}">{{.Name}} · {{.Size}}</span>{{end}}</li>{{end}}</ul>{{end}}
   {{end}}</div></div>
   <div class="mp-tabs{{if not .bar}} mp-single{{end}}">
-    {{$root := .}}{{range .tabs}}<input type="radio" name="{{$root.uid}}-view" id="{{$root.uid}}-{{.}}" data-tab="{{.}}"{{if eq . $root.opened}} checked{{end}}>{{end}}
-    <div class="mp-bar">{{range .tabs}}<label for="{{$root.uid}}-{{.}}" data-tab="{{.}}">{{block "tab_label" .}}{{if eq . "html"}}HTML{{else if eq . "inbox"}}Inbox{{else}}Text{{end}}{{end}}</label>{{end}}{{block "tab_aside" .}}{{end}}</div>
+    {{$root := .}}{{range .tabs}}<input type="radio" name="{{$root.uid}}-view" id="{{$root.uid}}-{{.}}" data-tab="{{.}}"{{if eq . $root.opened}} checked{{end}}>{{end}}{{if has .tabs "html"}}<input type="checkbox" class="mp-narrow" id="{{.uid}}-narrow">{{end}}
+    <div class="mp-bar">{{range .tabs}}<label for="{{$root.uid}}-{{.}}" data-tab="{{.}}">{{block "tab_label" .}}{{if eq . "html"}}HTML{{else if eq . "inbox"}}Inbox{{else}}Text{{end}}{{end}}</label>{{end}}{{if has .tabs "html"}}<label class="mp-width" for="{{.uid}}-narrow">Mobile</label>{{end}}{{block "tab_aside" .}}{{end}}</div>
     {{if has .tabs "html"}}<div class="mp-panel mp-p-html">{{block "panel_html" .}}<iframe sandbox="{{.sandbox}}" title="HTML part of the email" srcdoc="{{.html}}"></iframe>{{end}}</div>{{end}}
     {{if has .tabs "text"}}<div class="mp-panel mp-p-text">{{block "panel_text" .}}<pre>{{.text}}</pre>{{end}}</div>{{end}}
     {{if has .tabs "inbox"}}<div class="mp-panel mp-p-inbox{{if .blur}} mp-blur{{end}}">{{block "inbox_row" .}}{{if .open_tab}}<label class="mp-row" for="{{.uid}}-{{.open_tab}}">{{else}}<div class="mp-row">{{end}}<b class="mp-who">{{.from_name}}</b><span class="mp-line"><strong>{{.subject}}</strong><i> - {{.snippet}}</i></span><time class="mp-when">{{.now}}</time>{{if .attachments}}<small class="mp-atts">{{range .attachments}}<em title="{{.Type}}">{{.Name}} · {{.Size}}</em>{{end}}</small>{{end}}{{if .open_tab}}</label>{{else}}</div>{{end}}{{end}}{{block "inbox_others" .}}{{range .inbox}}<div class="mp-row mp-older"><b class="mp-who">{{.Sender}}</b><span class="mp-line"><strong>{{.Subject}}</strong><i> - {{.Snippet}}</i></span><time class="mp-when">{{.When}}</time></div>{{end}}{{end}}</div>{{end}}

@@ -364,3 +364,17 @@ func TestTemplatesReturnsAFreshCopyEachTime(t *testing.T) {
 		t.Error("Templates() handed out the shared set")
 	}
 }
+
+func TestMobileWidthToggleIsOfferedOnlyWhenAnHTMLTabIsPresent(t *testing.T) {
+	withHTML := render(t, msg(), Options{})
+	if !strings.Contains(withHTML, `class="mp-narrow"`) || !strings.Contains(withHTML, `class="mp-width"`) {
+		t.Error("mobile toggle missing when HTML tab is present")
+	}
+	textOnly := msg()
+	textOnly.HTML = ""
+	withoutHTML := render(t, textOnly, Options{})
+	after := withoutHTML[strings.LastIndex(withoutHTML, "</style>"):]
+	if strings.Contains(after, `class="mp-narrow"`) || strings.Contains(after, `class="mp-width"`) {
+		t.Error("mobile toggle rendered without an HTML tab")
+	}
+}

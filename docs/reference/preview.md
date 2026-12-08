@@ -39,7 +39,8 @@ Both return `ErrEmpty` for a message with neither HTML nor text.
 (HTML, then Text) before the Inbox mock. `Tabs` limits which are offered and never reorders them;
 an `"html"` a text-only message lacks becomes its `"text"`. With one tab left, the tab row is
 hidden. Clicking your message's row in the Inbox opens the HTML (or the Text, without HTML), if that
-tab is on the page.
+tab is on the page. On the HTML tab (when the tab bar is shown), a **Mobile** toggle narrows the
+frame to 375px with CSS alone.
 
 ## Custom properties
 
