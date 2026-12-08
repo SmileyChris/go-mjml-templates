@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 (2026-12-08)
+
+- `note.Plain` (`notePlain` in `note.Funcs()`): escapes raw user text and turns line breaks into
+  `<br>` without interpreting `*bold*`, `` `code` `` or URLs as markup.
+- `preview`: pure-CSS **Mobile** width toggle (375px) on the HTML tab.
+
 ## 0.1.0 (2026-12-07)
 
 First release: a Go port of django-mjml-templates 1.3.1.
